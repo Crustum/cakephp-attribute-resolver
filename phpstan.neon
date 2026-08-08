@@ -1,0 +1,16 @@
+parameters:
+    level: 7
+    paths:
+        - src
+    bootstrapFiles:
+        - tests/bootstrap.php
+    tmpDir: build/phpstan
+    ignoreErrors:
+        -
+            identifier: new.static
+            reportUnmatched: false
+        -
+            identifier: missingType.iterableValue
+            reportUnmatched: false
+
+services:

@@ -1,0 +1,86 @@
+{
+    "name": "cakephp/attribute-resolver",
+    "version": "5.4.x-dev",
+    "description": "PHP Attribute discovery and resolution library for CakePHP applications",
+    "type": "library",
+    "keywords": [
+        "cakephp",
+        "attributes",
+        "php8",
+        "metadata",
+        "reflection"
+    ],
+    "homepage": "https://cakephp.org",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "CakePHP Community",
+            "homepage": "https://github.com/cakephp/attribute-resolver/graphs/contributors"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/cakephp/cakephp/issues",
+        "forum": "https://stackoverflow.com/tags/cakephp",
+        "irc": "irc://irc.freenode.org/cakephp",
+        "source": "https://github.com/cakephp/attribute-resolver"
+    },
+    "require": {
+        "php": ">=8.4",
+        "brick/varexporter": "^0.7.0",
+        "cakephp/core": "^5.4",
+        "cakephp/cache": "^5.4",
+        "cakephp/log": "^5.4"
+    },
+    "require-dev": {
+        "cakephp/cakephp": "^5.4",
+        "cakephp/cakephp-codesniffer": "^5.0",
+        "phpstan/phpstan": "^2.2.2,<2.2.6",
+        "phpunit/phpunit": "^11.1 || ^12.5",
+        "rector/rector": "^2.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cake\\AttributeResolver\\": "src\\"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cake\\Test\\TestCase\\AttributeResolver\\": "tests/TestCase/AttributeResolver/",
+            "TestApp\\": "tests/TestApp/",
+            "TestPlugin\\": "tests/Plugin/TestPlugin/src/"
+        }
+    },
+    "scripts": {
+        "check": [
+            "@cs-check",
+            "@rector-check",
+            "@test",
+            "@analyse"
+        ],
+        "fix": [
+            "@cs-fix",
+            "@rector-fix",
+            "@cs-fix",
+            "@analyse"
+        ],
+        "analyse": [
+            "@stan"
+        ],
+        "cs-check": "phpcs -p --standard=phpcs.xml src/ tests/",
+        "cs-fix": "phpcbf --standard=phpcs.xml src/ tests/",
+        "test": "phpunit",
+        "rector-check": "vendor/bin/rector process --dry-run",
+        "rector-fix": "vendor/bin/rector process",
+        "stan": "phpstan analyse src/",
+        "stan-baseline": "phpstan analyse --generate-baseline"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "cakephp/plugin-installer": true,
+            "php-http/discovery": false
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
