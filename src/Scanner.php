@@ -207,8 +207,11 @@ class Scanner
             $finder->pattern($pattern);
         }
 
-        // Apply exclusions
+        // Apply exclusions. Call both so traversal skips excluded directories
+        // efficiently (exclude → ExcludeDirectoryFilterIterator) AND matching
+        // files/paths are filtered out after traversal (notPath).
         foreach ($this->excludePaths as $excludePattern) {
+            $finder->exclude($excludePattern);
             $finder->notPath($excludePattern);
         }
 
