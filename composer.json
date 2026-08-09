@@ -25,7 +25,7 @@
         "source": "https://github.com/cakephp/attribute-resolver"
     },
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.3",
         "brick/varexporter": "^0.7.0",
         "cakephp/core": "^5.4",
         "cakephp/cache": "^5.4",
