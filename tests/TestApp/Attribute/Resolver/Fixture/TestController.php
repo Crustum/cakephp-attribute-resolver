@@ -8,6 +8,8 @@ use TestApp\Attribute\Resolver\TestRoute;
 #[TestRoute('/test')]
 class TestController
 {
+    protected bool $flag;
+
     #[TestRoute('/public')]
     public function publicMethod(): void
     {
@@ -16,6 +18,13 @@ class TestController
     #[TestRoute('/protected')]
     protected function protectedMethod(): void
     {
+        $this->privateMethod();
+    }
+
+    #[TestRoute('/private')]
+    private function privateMethod(): void
+    {
+        $this->flag = false;
     }
 
     #[TestRoute('/static')]

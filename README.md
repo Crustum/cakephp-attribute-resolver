@@ -1,5 +1,11 @@
 # CakePHP Attribute Resolver
 
+> **Fork notice:** This plugin is a backport of the `Cake\AttributeResolver`
+> attribute discovery feature from **CakePHP 6.x** (dev), reworked for stable
+> **CakePHP `^5.4`**. Since the feature only exists in the unreleased 6.x
+> branch, this package provides it as a standalone
+> `crustum/cakephp-attribute-resolver` plugin for CakePHP 5.4 apps.
+
 The Attribute Resolver provides efficient discovery and querying of PHP 8 attributes across your codebase. It enables runtime attribute discovery for features like auto-discovery of routes, commands, and other framework components.
 
 ## Installation
