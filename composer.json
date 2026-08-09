@@ -29,7 +29,8 @@
         "brick/varexporter": "^0.7.0",
         "cakephp/core": "^5.4",
         "cakephp/cache": "^5.4",
-        "cakephp/log": "^5.4"
+        "cakephp/log": "^5.4",
+        "symfony/polyfill-php84": "1.31"
     },
     "require-dev": {
         "cakephp/cakephp": "^5.4",
