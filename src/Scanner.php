@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 namespace Cake\AttributeResolver;
 
+use AppendIterator;
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\Core\PluginConfig;
@@ -64,6 +65,8 @@ class Scanner
      * Scan all configured paths and yield discovered attributes.
      *
      * Expands relative paths against APP root and all loaded plugin paths.
+     * Files are de-duplicated by real path so junctions/symlinks that make
+     * the same file reachable through multiple base paths yield it once.
      *
      * @return \Generator<\Cake\AttributeResolver\ValueObject\AttributeInfo>
      */
@@ -73,8 +76,11 @@ class Scanner
         $finder = $this->buildFinder();
 
         foreach ($finder as $file) {
-            $filePath = $file->getRealPath();
-            $this->scannedFiles[] = $filePath;
+            $filePath = $file->getRealPath() ?: $file->getPathname();
+            if (isset($this->scannedFiles[$filePath])) {
+                continue;
+            }
+            $this->scannedFiles[$filePath] = $filePath;
 
             try {
                 $pluginName = $this->identifyPluginName($filePath);
@@ -93,11 +99,15 @@ class Scanner
      */
     public function getScannedFiles(): array
     {
-        return $this->scannedFiles;
+        return array_values($this->scannedFiles);
     }
 
     /**
      * Resolve base paths with plugin information.
+     *
+     * Base paths are de-duplicated by real path so the same physical
+     * directory reachable through multiple aliases (path-repository
+     * symlinks, junctions) is traversed only once.
      *
      * @return array<array{path: string, plugin: string|null}>
      */
@@ -116,9 +126,20 @@ class Scanner
             $basePaths[] = $pluginInfo;
         }
 
-        $this->basePaths = $basePaths;
+        $seen = [];
+        $unique = [];
+        foreach ($basePaths as $baseInfo) {
+            $key = realpath($baseInfo['path']) ?: $baseInfo['path'];
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $unique[] = $baseInfo;
+        }
 
-        return $basePaths;
+        $this->basePaths = $unique;
+
+        return $this->basePaths;
     }
 
     /**
@@ -182,6 +203,10 @@ class Scanner
     /**
      * Build a Finder instance for scanning files.
      *
+     * Each base path gets its own Finder scoped to the directory the pattern
+     * is relative to, so plugins are traversed from their `src/` directory
+     * instead of their full tree (vendor, build, tests, ...).
+     *
      * @return \Iterator
      */
     protected function buildFinder(): Iterator
@@ -191,34 +216,68 @@ class Scanner
         }
 
         $basePaths = $this->resolveBasePaths();
-        $directories = array_map(fn(array $info): string => $info['path'], $basePaths);
+        $append = new AppendIterator();
 
-        $finder = new Finder();
-
-        // Add all base directories
-        foreach ($directories as $dir) {
-            if (is_dir($dir)) {
-                $finder->in($dir);
+        foreach ($basePaths as $baseInfo) {
+            [$dir, $patterns] = $this->buildPathScope($baseInfo);
+            if (!is_dir($dir)) {
+                continue;
             }
+
+            $finder = new Finder();
+            $finder->in($dir);
+
+            foreach ($patterns as $pattern) {
+                $finder->pattern($pattern);
+            }
+
+            // Apply exclusions. Call both so traversal skips excluded directories
+            // efficiently (exclude → ExcludeDirectoryFilterIterator) AND matching
+            // files/paths are filtered out after traversal (notPath).
+            foreach ($this->excludePaths as $excludePattern) {
+                $finder->exclude($excludePattern);
+                $finder->notPath($excludePattern);
+            }
+
+            // Filter out files larger than 10MB
+            $finder->filter(fn($file): bool => $file->getSize() <= self::MAX_FILE_SIZE);
+
+            $append->append($finder->files());
         }
 
-        // Apply relative path patterns
-        foreach ($this->paths as $pattern) {
-            $finder->pattern($pattern);
+        return $append;
+    }
+
+    /**
+     * Resolve the traversal root and patterns for a base path.
+     *
+     * Plugin base paths are scoped to their `src/` directory so the whole
+     * plugin tree is never traversed. Patterns prefixed with `src/` are
+     * rewritten to stay relative to the plugin `src/` directory.
+     *
+     * @param array{path: string, plugin: string|null} $baseInfo Base path info
+     * @return array{0: string, 1: array<string>} Resolved directory and patterns
+     */
+    protected function buildPathScope(array $baseInfo): array
+    {
+        $dir = $baseInfo['path'];
+        $patterns = $this->paths;
+
+        if ($baseInfo['plugin'] === null) {
+            return [$dir, $patterns];
         }
 
-        // Apply exclusions. Call both so traversal skips excluded directories
-        // efficiently (exclude → ExcludeDirectoryFilterIterator) AND matching
-        // files/paths are filtered out after traversal (notPath).
-        foreach ($this->excludePaths as $excludePattern) {
-            $finder->exclude($excludePattern);
-            $finder->notPath($excludePattern);
+        $pluginSrc = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . 'src';
+        if (!is_dir($pluginSrc)) {
+            return [$dir, $patterns];
         }
 
-        // Filter out files larger than 10MB
-        $finder->filter(fn($file): bool => $file->getSize() <= self::MAX_FILE_SIZE);
+        $patterns = array_map(
+            static fn(string $pattern): string => preg_replace('/^src[\\/\\\\]/', '', $pattern) ?? $pattern,
+            $patterns,
+        );
 
-        return $finder->files();
+        return [$pluginSrc, $patterns];
     }
 
     /**
