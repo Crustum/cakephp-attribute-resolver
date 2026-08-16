@@ -1,6 +1,5 @@
 {
     "name": "crustum/cakephp-attribute-resolver",
-    "version": "1.0.0",
     "description": "PHP Attribute discovery and resolution library for CakePHP applications",
     "type": "library",
     "keywords": [
