@@ -21,6 +21,7 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
+use Override;
 
 /**
  * Command to warm the attribute cache.
@@ -30,6 +31,7 @@ class AttributesWarmCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function defaultName(): string
     {
         return 'attributes warm';
@@ -38,6 +40,7 @@ class AttributesWarmCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function getDescription(): string
     {
         return 'Warm the attribute cache by discovering and caching all attributes.';
@@ -49,7 +52,8 @@ class AttributesWarmCommand extends Command
      * @param \Cake\Console\ConsoleOptionParser $parser The parser to be defined
      * @return \Cake\Console\ConsoleOptionParser The built parser.
      */
-    public function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
+    #[Override]
+    protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         $parser = parent::buildOptionParser($parser);
         $parser
@@ -82,6 +86,7 @@ class AttributesWarmCommand extends Command
 
             return static::CODE_ERROR;
         }
+
         $cacheConfig = $config['cache'] ?? null;
 
         // Check if cache is enabled and warn if not

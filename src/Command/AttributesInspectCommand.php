@@ -24,6 +24,7 @@ use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
 use JsonException;
+use Override;
 use UnitEnum;
 
 /**
@@ -32,11 +33,13 @@ use UnitEnum;
 class AttributesInspectCommand extends Command
 {
     protected Arguments $args;
+
     protected ConsoleIo $io;
 
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function defaultName(): string
     {
         return 'attributes inspect';
@@ -45,6 +48,7 @@ class AttributesInspectCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function getDescription(): string
     {
         return 'Inspect detailed information about specific attributes.';
@@ -56,7 +60,8 @@ class AttributesInspectCommand extends Command
      * @param \Cake\Console\ConsoleOptionParser $parser The parser to be defined
      * @return \Cake\Console\ConsoleOptionParser The built parser.
      */
-    public function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
+    #[Override]
+    protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         $parser = parent::buildOptionParser($parser);
         $parser
@@ -109,7 +114,7 @@ class AttributesInspectCommand extends Command
         $collection = AttributeResolver::collection($configName);
 
         if ($attributeName) {
-            $collection = $collection->withAttributeContains((string)$attributeName);
+            $collection = $collection->withAttributeContains($attributeName);
         } elseif ($className) {
             $collection = $collection->withClassNameContains((string)$className);
         }

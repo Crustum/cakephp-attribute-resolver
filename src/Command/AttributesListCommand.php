@@ -24,6 +24,7 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
+use Override;
 
 /**
  * Command to list discovered attributes.
@@ -33,6 +34,7 @@ class AttributesListCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function defaultName(): string
     {
         return 'attributes list';
@@ -41,6 +43,7 @@ class AttributesListCommand extends Command
     /**
      * @inheritDoc
      */
+    #[Override]
     public static function getDescription(): string
     {
         return 'List discovered PHP attributes in a table format.';
@@ -52,7 +55,8 @@ class AttributesListCommand extends Command
      * @param \Cake\Console\ConsoleOptionParser $parser The parser to be defined
      * @return \Cake\Console\ConsoleOptionParser The built parser.
      */
-    public function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
+    #[Override]
+    protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         $parser = parent::buildOptionParser($parser);
         $parser
@@ -268,6 +272,6 @@ class AttributesListCommand extends Command
             return $value;
         }
 
-        return '...' . substr($value, -(int)($maxLength - 3));
+        return '...' . substr($value, -$maxLength - 3);
     }
 }

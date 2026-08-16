@@ -80,6 +80,7 @@ class Scanner
             if (isset($this->scannedFiles[$filePath])) {
                 continue;
             }
+
             $this->scannedFiles[$filePath] = $filePath;
 
             try {
@@ -133,6 +134,7 @@ class Scanner
             if (isset($seen[$key])) {
                 continue;
             }
+
             $seen[$key] = true;
             $unique[] = $baseInfo;
         }
