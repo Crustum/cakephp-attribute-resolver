@@ -24,7 +24,10 @@ use Cake\AttributeResolver\ValueObject\AttributeInfo;
 use Cake\TestSuite\TestCase;
 use SplFileInfo;
 use TestApp\Attribute\Resolver\Enum\TestPriority;
+use TestApp\Attribute\Resolver\Fixture\TestClassReferences;
+use TestApp\Attribute\Resolver\Fixture\TestClassReferenceWithFollowup;
 use TestApp\Attribute\Resolver\TestAttributeWithoutConstructor;
+use TestApp\Attribute\Resolver\TestClassReference;
 use TestApp\Attribute\Resolver\TestColumn;
 use TestApp\Attribute\Resolver\TestComplexArgument;
 use TestApp\Attribute\Resolver\TestExclude;
@@ -391,6 +394,36 @@ class ParserTest extends TestCase
             $this->assertSame(TestAttributeWithoutConstructor::class, $result->attributeName);
             $this->assertEmpty($result->arguments);
         }
+    }
+
+    public function testParseAttributeWithClassReferences(): void
+    {
+        $filePath = $this->testDataPath . 'TestClassReferences.php';
+        $results = iterator_to_array($this->parser->parseFile(new SplFileInfo($filePath)), false);
+
+        // `::class` references inside attribute arguments must not break class detection
+        $this->assertCount(1, $results);
+
+        $attr = $results[0];
+        $this->assertSame(TestClassReference::class, $attr->attributeName);
+        $this->assertSame(TestClassReferences::class, $attr->className);
+        $this->assertSame([TestRoute::class, TestStatus::class], $attr->arguments['actions']);
+    }
+
+    public function testParseAttributeWithClassReferenceFollowedByArgs(): void
+    {
+        $filePath = $this->testDataPath . 'TestClassReferenceWithFollowup.php';
+        $results = iterator_to_array($this->parser->parseFile(new SplFileInfo($filePath)), false);
+
+        // `::class` followed by another named argument must not break class detection
+        $this->assertCount(1, $results);
+
+        $attr = $results[0];
+        $this->assertSame(TestClassReference::class, $attr->attributeName);
+        $this->assertSame(TestClassReferenceWithFollowup::class, $attr->className);
+        $this->assertSame(['index'], $attr->arguments['actions']);
+        $this->assertSame(TestRoute::class, $attr->arguments['routeClass']);
+        $this->assertSame('list', $attr->arguments['name']);
     }
 
     public function testNonExistentAttributeClass(): void

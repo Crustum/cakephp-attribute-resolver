@@ -161,6 +161,14 @@ class Parser
 
             // Detect class/interface/trait/enum declaration
             if (in_array($token->id, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true)) {
+                // Skip T_CLASS produced by `::class` or a `class:` named argument
+                // inside attribute arguments - they are not class declarations.
+                $prev = $this->previousSignificantToken($tokens, $i);
+                $next = $this->nextSignificantToken($tokens, $i);
+                if ($token->id === T_CLASS && ($prev === T_DOUBLE_COLON || $next === ord(':'))) {
+                    continue;
+                }
+
                 // Skip anonymous classes
                 if ($token->id === T_CLASS && $this->isAnonymousClass($tokens, $i)) {
                     continue;
@@ -180,6 +188,43 @@ class Parser
         }
 
         return [];
+    }
+
+    /**
+     * Get the token id of the previous significant token (skipping whitespace and comments).
+     *
+     * @param array<\PhpToken> $tokens All tokens from PhpToken::tokenize()
+     * @param int $index Current token index
+     * @return int|null Token id or null when none exists
+     */
+    protected function previousSignificantToken(array $tokens, int $index): ?int
+    {
+        for ($i = $index - 1; $i >= 0; $i--) {
+            if (!in_array($tokens[$i]->id, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                return $tokens[$i]->id;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the token id of the next significant token (skipping whitespace and comments).
+     *
+     * @param array<\PhpToken> $tokens All tokens from PhpToken::tokenize()
+     * @param int $index Current token index
+     * @return int|null Token id or null when none exists
+     */
+    protected function nextSignificantToken(array $tokens, int $index): ?int
+    {
+        $count = count($tokens);
+        for ($i = $index + 1; $i < $count; $i++) {
+            if (!in_array($tokens[$i]->id, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                return $tokens[$i]->id;
+            }
+        }
+
+        return null;
     }
 
     /**
