@@ -29,6 +29,7 @@
         "cakephp/core": "^5.4",
         "cakephp/cache": "^5.4",
         "cakephp/log": "^5.4",
+        "league/container": "^4.2",
         "symfony/polyfill-php84": "^1.31"
     },
     "require-dev": {
